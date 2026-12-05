@@ -343,6 +343,23 @@ export function deriveControl(graph: RoadGraph, osm: OsmData): ControlResult {
     const idx = signals.length;
     const mainFast = sigArms.some((s) => group(s) === 0 && Math.max(s.arm.e.mf, s.arm.e.mb) >= 70);
     const amber = mainFast ? 4 : 3;
+
+    // Infer pedButtonMode for the signal controller
+    // functional = always works (default), autoPeak = day auto/night button, nightOnly = button only at night,
+    // placebo = button ignored, accessibilityOnly = audio/tactile only
+    let pedButtonMode: string | undefined;
+    if (hasCross) {
+      // Junction with crossings: auto at peak, button at night
+      pedButtonMode = 'autoPeak';
+    } else if (hasCross === false && sigArms.some(s => s.arm.tier >= 3)) {
+      // Major junction without crossings: button only at night
+      pedButtonMode = 'nightOnly';
+    } else if (!hasCross && sigArms.every(s => s.arm.tier < 2)) {
+      // Minor junction without crossings: placebo
+      pedButtonMode = 'placebo';
+    }
+    // Default (undefined) = functional (always works)
+
     signals.push({
       x: Math.round(cx * 10) / 10,
       z: Math.round(cz * 10) / 10,
@@ -365,6 +382,7 @@ export function deriveControl(graph: RoadGraph, osm: OsmData): ControlResult {
             { d: 1, s: 'Y' },
           ],
       off: Math.round(hash01(Math.round(cx * 7 + cz * 13)) * 50),
+      ...(pedButtonMode ? { pedButtonMode } : {}),
     });
     controllerOf.set(rootNode, idx);
     for (const ni of members) {
@@ -411,6 +429,7 @@ export function deriveControl(graph: RoadGraph, osm: OsmData): ControlResult {
       ],
       off: Math.round(hash01(Math.round(x * 3 + z * 11)) * 60),
       ped: true,
+      pedButtonMode: 'functional',  // standalone pedestrian crossings always work
     });
     bump('pedestrian signals');
     return signals.length - 1;

@@ -549,6 +549,8 @@ export interface SignalControllerJson {
   off: number;
   /** pedestrian-crossing light (rests on green for vehicles) */
   ped?: boolean;
+  /** pedestrian button behaviour: 'functional' (always works), 'autoPeak' (day auto/night button), 'nightOnly' (button only at night), 'placebo' (button ignored), 'accessibilityOnly' (audio/tactile only) */
+  pedButtonMode?: string;
 }
 
 export interface CrossingJson {
