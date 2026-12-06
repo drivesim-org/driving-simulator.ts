@@ -25,7 +25,11 @@ const kindOf = (t: Tags): number =>
     : -1;
 
 /** Sidings, depots and yards have no passenger service: nothing runs there in the game. */
-const inService = (t: Tags): boolean => t.tunnel !== 'yes' && !['yard', 'siding', 'spur', 'crossover'].includes(t.service ?? '') && t.usage !== 'industrial' && t.usage !== 'military';
+// (a tunnel a tram runs through is kept: the RegioTram corridors have short ones, and leaving one out cuts the track there)
+const inService = (t: Tags): boolean =>
+  (t.tunnel !== 'yes' || t.tram === 'yes') &&
+  !['yard', 'siding', 'spur', 'crossover'].includes(t.service ?? '') &&
+  t.usage !== 'industrial' && t.usage !== 'military';
 
 const isStop = (t: Tags | null): boolean =>
   !!t && (t.railway === 'tram_stop' || t.railway === 'halt' || t.railway === 'station' || t.railway === 'stop' || (t.public_transport === 'stop_position' && (t.tram === 'yes' || t.light_rail === 'yes' || t.train === 'yes')));
