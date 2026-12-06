@@ -18,7 +18,11 @@ import { isClosedWay } from './osm.ts';
 /** distance between the points of a path (m) */
 const STEP = 6;
 
-const kindOf = (t: Tags): number => (t.railway === 'tram' ? RAIL.TRAM : t.railway === 'light_rail' ? RAIL.LIGHT : t.railway === 'rail' ? RAIL.TRAIN : -1);
+const kindOf = (t: Tags): number =>
+  t.railway === 'tram' ? RAIL.TRAM
+    : t.railway === 'light_rail' ? RAIL.LIGHT
+    : t.railway === 'rail' ? (t.tram === 'yes' ? RAIL.LIGHT : RAIL.TRAIN)
+    : -1;
 
 /** Sidings, depots and yards have no passenger service: nothing runs there in the game. */
 const inService = (t: Tags): boolean => t.tunnel !== 'yes' && !['yard', 'siding', 'spur', 'crossover'].includes(t.service ?? '') && t.usage !== 'industrial' && t.usage !== 'military';

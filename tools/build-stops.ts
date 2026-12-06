@@ -255,7 +255,11 @@ const rails = railDoc.rails;
   const platformGrid = new Grid<{ pf: Platform; i: number }>(50);
   for (const pf of platforms) for (let i = 0; i + 3 < pf.pts.length; i += 2) platformGrid.add(pf.pts[i], pf.pts[i + 1], { pf, i });
   // the railway ways with their tags, a segment at a time
-  const kindOf = (t: Tags): number => (t.railway === 'tram' ? RAIL.TRAM : t.railway === 'light_rail' ? RAIL.LIGHT : t.railway === 'rail' ? RAIL.TRAIN : -1);
+  const kindOf = (t: Tags): number =>
+  t.railway === 'tram' ? RAIL.TRAM
+    : t.railway === 'light_rail' ? RAIL.LIGHT
+    : t.railway === 'rail' ? (t.tram === 'yes' ? RAIL.LIGHT : RAIL.TRAIN)
+    : -1;
   const segGrid = new Grid<{ x0: number; z0: number; x1: number; z1: number; kind: number; wire: number }>(40);
   for (const w of osm.ways) {
     const kind = kindOf(w.tags);
