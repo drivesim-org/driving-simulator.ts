@@ -163,6 +163,8 @@ export function addLod2Buildings(
    * (observed-buildings.published.json), no roof made flat, no low roof without tiles, none left out?
    */
   freshAt: (x: number, z: number) => boolean = () => true,
+  /** the places whose model is no longer there (observed-buildings.json "removeAt") */
+  removeAt: ReadonlyArray<[number, number]> = loadObservedEdits().removeAt,
 ): Lod2Foot[] {
   // (what was seen on site replaces the palettes' guesses: tools/mapgen/observed-buildings.json)
   const observed = loadObserved();
@@ -205,6 +207,7 @@ export function addLod2Buildings(
       for (let i = 1; i < poly.length; i += 3) ring.push(poly[i], poly[i + 2]);
       rings.push(ring);
     }
+    if (removeAt.length > 0 && freshAt((minX + maxX) / 2, (minZ + maxZ) / 2) && removeAt.some((p) => p[0] >= minX && p[0] <= maxX && p[1] >= minZ && p[1] <= maxZ && rings.some((r) => pointInRing(p[0], p[1], r)))) continue;
     boxes.push({ minX, maxX, minZ, maxZ, rings });
     if (area === 0) area = (maxX - minX) * (maxZ - minZ) * 0.7;
     const cx = (minX + maxX) / 2;
@@ -670,7 +673,7 @@ export function addOsmBuildings(
   municipality: number[][],
   stats: BuildingStats,
   lod2?: Lod2Foot[],
-  edits: { add: ObservedAdd[]; remove: Set<string> } = loadObservedEdits(),
+  edits: { add: ObservedAdd[]; remove: Set<string>; removeAt?: ReadonlyArray<[number, number]> } = loadObservedEdits(),
   /** only the footprints and added buildings whose middle this says yes to (the detail region – mapgen/detailregion.ts) */
   keep?: (x: number, z: number) => boolean,
 ): void {
@@ -700,6 +703,7 @@ export function addOsmBuildings(
     ring.length -= 2;
     const n = ring.length / 2;
     if (n < 3) continue;
+    if (edits.removeAt?.some((p) => pointInRing(p[0], p[1], ring))) continue;
     let cx = 0;
     let cz = 0;
     for (let i = 0; i < n; i++) {

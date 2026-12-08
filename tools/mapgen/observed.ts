@@ -46,6 +46,7 @@ interface ObservedJson {
   buildings: Array<{ id: string; wall?: string; roof?: string; material?: string; roofShape?: string; roofMaterial?: string; flatAt?: number; note?: string }>;
   add?: Array<{ id: string; pts: Array<[number, number]>; height: number; roof?: string; ridge?: number; wall?: string; roofColour?: string; roofMaterial?: string; note?: string }>;
   remove?: Array<string | { id: string; note?: string }>;
+  removeAt?: Array<{ at: [number, number]; note?: string }>;
 }
 
 /** the colour of a green (planted) roof when the list gives none */
@@ -81,16 +82,27 @@ export function loadObserved(file = DEFAULT_FILE()): Map<string, Observed> {
   return out;
 }
 
+/** what the list adds and leaves out ("removeAt": the buildings whose ground outline holds one of these places) */
+export interface ObservedEdits {
+  add: ObservedAdd[];
+  remove: Set<string>;
+  removeAt: Array<[number, number]>;
+}
+
 /**
  * Buildings to add and to leave out (the same list's "add" and "remove"):
  * where the official models are older than what stands (or show what is no
  * longer there).  "remove" takes the identifiers of LoD2 models, or "w<n>"
- * for an OpenStreetMap footprint.
+ * for an OpenStreetMap footprint; "removeAt" places – a model or footprint
+ * whose ground outline holds one goes (what the C++ game's world editor
+ * exports for the map's buildings it changed or took away: its tiles do not
+ * know the models' identifiers).
  */
-export function loadObservedEdits(file = DEFAULT_FILE()): { add: ObservedAdd[]; remove: Set<string> } {
+export function loadObservedEdits(file = DEFAULT_FILE()): ObservedEdits {
   const add: ObservedAdd[] = [];
   const remove = new Set<string>();
-  if (!existsSync(file)) return { add, remove };
+  const removeAt: Array<[number, number]> = [];
+  if (!existsSync(file)) return { add, remove, removeAt };
   const j = JSON.parse(readFileSync(file, 'utf8')) as ObservedJson;
   for (const a of j.add ?? []) {
     if (!a || typeof a.id !== 'string' || !Array.isArray(a.pts) || a.pts.length < 3 || !(a.height > 0)) continue;
@@ -112,7 +124,10 @@ export function loadObservedEdits(file = DEFAULT_FILE()): { add: ObservedAdd[]; 
     const id = typeof r === 'string' ? r : r?.id;
     if (typeof id === 'string') remove.add(id);
   }
-  return { add, remove };
+  for (const r of j.removeAt ?? []) {
+    if (r && Array.isArray(r.at) && Number.isFinite(r.at[0]) && Number.isFinite(r.at[1])) removeAt.push([r.at[0], r.at[1]]);
+  }
+  return { add, remove, removeAt };
 }
 
 /** Trees seen on site (tools/mapgen/observed-trees.json): position and height. */

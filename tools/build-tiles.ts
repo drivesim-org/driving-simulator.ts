@@ -63,6 +63,7 @@ import { addWoodEdges } from './mapgen/woodedge.ts';
 import { addGreenery } from './mapgen/greenery.ts';
 import { BLOCK, Coverage, HALO, TILE, gridIndex, gridRect, grow } from './mapgen/store.ts';
 import { buildTerrain } from './mapgen/terrain.ts';
+import { applyObservedTerrain, loadObservedTerrain } from './mapgen/observedterrain.ts';
 import { findYard } from './mapgen/yard.ts';
 import { pointInRing } from '../src/core/geom.ts';
 
@@ -167,6 +168,9 @@ function buildBlock(bx: number, bz: number, coverage: Coverage, dgm: Dgm): Block
   const lanes = new LaneGraph(world);
   const inLane = (x1: number, z1: number, x2: number, z2: number, y: number): boolean => lanes.wallInLane(x1, z1, x2, z2, y, WALL_CLEAR);
   const terrain = buildTerrain(dgm, world, window, TERRAIN_CELL);
+  // (the ground's changes made in the C++ game's world editor and exported from its patches: mapgen/observedterrain.ts)
+  const terrainMoved = applyObservedTerrain(terrain, loadObservedTerrain());
+  if (terrainMoved > 0) console.log(`[terrain] ${terrainMoved} points moved by observed-terrain.json`);
   const tiles = new TileSet(window.minX, window.minZ, window.maxX, window.maxZ, TILE);
   // (the mapped trees standing in parking strips: their bays become tree bulbs – mapgen/roadside.ts)
   const stripTrees = findStripTrees(world, osm, info.edgeFeatures);
