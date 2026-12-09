@@ -81,8 +81,10 @@ is described in `docs/EDITOR.md` (section 3) of the C++ port.
   replaced, `revision` counts up, the state is `new` again); from anybody else – and for a patch sent without an
   account – 409 `id_taken`.
 - `GET /api/v1/patches?mine=1` (account) → `{"patches": […], "total": n}`: one's own uploads and their state.
-- `GET /api/v1/patches/applied?region=` (anyone) → `{"patches": [{"id", "title", "author", "region", "revision",
-  "updated"}]}`: the patches in state `applied` – for credits, and for the game to say "this is part of the map now".
+- `GET /api/v1/patches/applied?region=` (anyone) → `{"patches": [{"id", "title", "author", "accountName", "region",
+  "revision", "updated"}]}`: the patches in state `applied` – for credits (the patch's `author`, else the name of the
+  account that sent it; `accountName` null for a patch sent without one), and for the game to say "this is part of the
+  map now".
 - `GET /api/v1/patches/<id>` → `{"patch": {…}}`, `GET /api/v1/patches/<id>/file` → the bytes as they were sent
   (`application/octet-stream`), `GET /api/v1/patches/<id>/report?map=<the map's meta.generated>` → `{"report": "<text>",
   "map", "created"}` (without `map`: the newest): for the admin and the patch's uploader; 404 for everybody else.

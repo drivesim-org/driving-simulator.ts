@@ -547,7 +547,8 @@ export function createApp(config: Config): App {
       if (at('patches') && method === 'POST') return uploadPatch(c);
       if (at('patches', 'applied') && method === 'GET') {
         const rows = queryPatches(db, { region: url.searchParams.get('region') ?? undefined, state: 'applied', limit: 5000 });
-        return json(c, 200, { patches: rows.map(appliedJson) });
+        const names = new Map<string, string>();
+        return json(c, 200, { patches: rows.map((r) => appliedJson(db, r, names)) });
       }
       if (at('patches') && method === 'GET') {
         const q = url.searchParams;

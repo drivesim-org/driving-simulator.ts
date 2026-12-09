@@ -182,8 +182,10 @@ describe('patches', () => {
     r = await api(base, 'GET', '/api/v1/patches/applied?region=kassel');
     assert.equal(r.status, 200);
     assert.equal(r.body.patches.length, 1);
-    assert.deepEqual(Object.keys(r.body.patches[0]).sort(), ['author', 'id', 'region', 'revision', 'title', 'updated']);
+    assert.deepEqual(Object.keys(r.body.patches[0]).sort(), ['accountName', 'author', 'id', 'region', 'revision', 'title', 'updated']);
     assert.equal(r.body.patches[0].id, mine);
+    // (credits: the account that sent it, for a patch that names no author)
+    assert.equal(r.body.patches[0].accountName, 'Bea');
     assert.equal((await api(base, 'GET', '/api/v1/patches/applied?region=bremen')).body.patches.length, 0);
   });
 

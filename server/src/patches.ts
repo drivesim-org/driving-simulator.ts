@@ -281,5 +281,18 @@ export function patchJson(db: Db, r: PatchRow, names?: Map<string, string>) {
   };
 }
 
-/** What everybody may know of a patch that is part of the map now (credits; "your copy may go"). */
-export const appliedJson = (r: PatchRow) => ({ id: r.id, title: r.title, author: r.author, region: r.region, revision: r.rev, updated: r.updated });
+/**
+ * What everybody may know of a patch that is part of the map now (credits; "your copy may go"): the name the
+ * patch gives its author and – for credits where it gives none – the name of the account that sent it.
+ */
+export function appliedJson(db: Db, r: PatchRow, names?: Map<string, string>) {
+  let accountName: string | null = null;
+  if (r.account) {
+    accountName = names?.get(r.account) ?? null;
+    if (accountName === null) {
+      accountName = getAccount(db, r.account)?.name ?? '';
+      names?.set(r.account, accountName);
+    }
+  }
+  return { id: r.id, title: r.title, author: r.author, accountName, region: r.region, revision: r.rev, updated: r.updated };
+}
