@@ -48,7 +48,7 @@ const indexPath = resolve(root, value('--index') ?? join(out, 'regions.json'));
 const tiles = argv.reduce<string[]>((acc, a, i) => (a === '--tiles' ? [...acc, argv[i + 1]] : acc), []);
 
 /** The small files a region carries when its map has them. */
-const SMALL = ['rails.json.gz', 'stops.json.gz', 'lines.json.gz', 'timetable.json.gz', 'far.bin.gz', 'air.json.gz'];
+const SMALL = ['rails.json.gz', 'stops.json.gz', 'lines.json.gz', 'timetable.json.gz', 'far.bin.gz', 'air.json.gz', 'signs.json.gz', 'services.json.gz', 'buslines.json.gz', 'addresses.json.gz'];
 
 const mapJsonPath = join(mapDir, 'map.json');
 if (!existsSync(mapJsonPath)) {
